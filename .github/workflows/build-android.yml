@@ -1,0 +1,150 @@
+name: build-reel-studio-android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-reel-studio-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    if: github.event_name == 'workflow_dispatch' || (github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[auto-unzip]'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Safe auto-unzip uploaded packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          git fetch origin "$BRANCH"
+          git checkout -B "$BRANCH" "origin/$BRANCH"
+
+          LATEST_ZIP=""
+          LATEST_TS=0
+          shopt -s nullglob
+          for f in *.zip inbox/*.zip; do
+            [ -f "$f" ] || continue
+            TS="$(git log -1 --format=%ct -- "$f" 2>/dev/null || echo 0)"
+            if [ "${TS:-0}" -ge "$LATEST_TS" ]; then
+              LATEST_TS="${TS:-0}"
+              LATEST_ZIP="$f"
+            fi
+          done
+
+          if [ -n "$LATEST_ZIP" ]; then
+            echo "Found zip to extract: $LATEST_ZIP"
+            TMP_EXTRACT="$(mktemp -d)"
+            unzip -oq "$LATEST_ZIP" -d "$TMP_EXTRACT"
+
+            # Strip a single wrapping top-level folder if present
+            SRC_DIR="$TMP_EXTRACT"
+            mapfile -t TOP_ITEMS < <(find "$TMP_EXTRACT" -mindepth 1 -maxdepth 1 ! -name "__MACOSX")
+            if [ "${#TOP_ITEMS[@]}" -eq 1 ] && [ -d "${TOP_ITEMS[0]}" ]; then
+              SRC_DIR="${TOP_ITEMS[0]}"
+            fi
+
+            rm -rf "$SRC_DIR/.git" "$SRC_DIR/.github/workflows"
+            cp -a "$SRC_DIR/." .
+            rm -rf "$TMP_EXTRACT"
+            rm -f "$LATEST_ZIP"
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: extract $LATEST_ZIP [skip ci]"
+              git pull --rebase origin "$BRANCH"
+              git push origin "$BRANCH"
+            fi
+          else
+            echo "No zip archive found in root or inbox/."
+          fi
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Accept Android SDK licenses
+        shell: bash
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+
+      - name: Bundle Vazirmatn offline fonts if missing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p www/fonts
+          BASE="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts"
+          for F in Vazirmatn-Regular.woff2 Vazirmatn-Medium.woff2 Vazirmatn-Bold.woff2 Vazirmatn-ExtraBold.woff2; do
+            if [ ! -s "www/fonts/$F" ]; then
+              echo "Downloading $F for 100% offline APK bundling..."
+              curl -fsSL "$BASE/$F" -o "www/fonts/$F" || rm -f "www/fonts/$F"
+            fi
+          done
+
+      - name: Install npm dependencies and initialize Android safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+
+          if [ ! -f "android/gradlew" ]; then
+            echo "android/gradlew not found; preserving any android/ overlay..."
+            rm -rf /tmp/android_overlay
+            if [ -d "android" ]; then
+              cp -a android /tmp/android_overlay
+              rm -rf android
+            fi
+            npx cap add android
+            if [ -d "/tmp/android_overlay" ]; then
+              cp -a /tmp/android_overlay/. android/
+              rm -rf /tmp/android_overlay
+            fi
+          fi
+
+          chmod +x android/gradlew
+          npx cap sync android
+
+      - name: Build Debug APK (unsigned personal install)
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK output
+        shell: bash
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-apk/jonoobyar-reel-studio.apk
+          ls -lh dist-apk/jonoobyar-reel-studio.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jonoobyar-reel-studio-apk
+          path: dist-apk/jonoobyar-reel-studio.apk
+          retention-days: 30
