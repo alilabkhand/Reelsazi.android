@@ -1,0 +1,19 @@
+{
+  "appId": "ir.jonoobyar.reelstudio",
+  "appName": "ریل‌ساز جنوب‌یار",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#13293D"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#13293D",
+      "overlaysWebView": false
+    }
+  }
+}
