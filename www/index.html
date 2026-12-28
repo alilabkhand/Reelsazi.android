@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#13293D" />
-  <title>ریل‌ساز جنوب‌یار | استودیو آفلاین ۹:۱۶</title>
+  <title>ریل‌ساز جنوب‌یار v2 | موشن‌گرافیک آفلاین ۹:۱۶</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -13,8 +13,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">ج</div>
         <div class="brand-text">
-          <h1 class="brand-title">ریل‌ساز جنوب‌یار</h1>
-          <p class="brand-sub">استودیوی عمودی ۱۰۸۰×۱۹۲۰ • بدون اینترنت</p>
+          <h1 class="brand-title">ریل‌ساز جنوب‌یار v2</h1>
+          <p class="brand-sub">موشن‌گرافیک چندلایه • ۱۰۸۰×۱۹۲۰</p>
         </div>
       </div>
       <div class="header-badges">
@@ -24,70 +24,88 @@
     </header>
 
     <main class="workspace">
-      <!-- Live Controls Column (Right side in RTL desktop) -->
+      <!-- Controls Panel -->
       <section class="controls-panel" aria-label="تنظیمات ریل">
         <nav class="tabs" role="tablist">
           <button class="tab-btn active" data-tab="slides" role="tab" aria-selected="true">اسلایدها</button>
-          <button class="tab-btn" data-tab="audio" role="tab" aria-selected="false">صدا و زمان</button>
-          <button class="tab-btn" data-tab="style" role="tab" aria-selected="false">حرکت و استایل</button>
+          <button class="tab-btn" data-tab="layers" role="tab" aria-selected="false">المان‌ها</button>
+          <button class="tab-btn" data-tab="audio" role="tab" aria-selected="false">صدا</button>
+          <button class="tab-btn" data-tab="scene" role="tab" aria-selected="false">صحنه</button>
           <button class="tab-btn" data-tab="export" role="tab" aria-selected="false">خروجی</button>
         </nav>
 
         <!-- TAB 1: SLIDES -->
         <div class="tab-pane active" id="tab-slides" role="tabpanel">
           <div class="slides-toolbar">
-            <label class="btn btn-amber" for="galleryInput">افزودن عکس از گالری</label>
+            <label class="btn btn-amber" for="galleryInput">+ عکس از گالری</label>
             <input class="sr-input" id="galleryInput" type="file" accept="image/*" multiple />
             <button class="btn btn-turquoise" id="addBlankSlideBtn" type="button">+ اسلاید جدید</button>
-            <button class="btn btn-sm" id="resetDemoBtn" type="button" title="بازگردانی ۴ اسلاید نمونه">نمونه باد شمال</button>
+            <button class="btn btn-sm" id="resetDemoBtn" type="button">نمونه باد شمال</button>
           </div>
           <div class="slides-list" id="slidesList"></div>
         </div>
 
-        <!-- TAB 2: AUDIO & TIMING -->
+        <!-- TAB 2: INDEPENDENT ANIMATED LAYERS / STICKERS -->
+        <div class="tab-pane" id="tab-layers" role="tabpanel">
+          <div class="section-box">
+            <h2 class="section-title">
+              <span>افزودن المان متحرک روی اسلاید <span id="activeSlideNumLabel">۱</span></span>
+              <label class="btn btn-amber btn-sm" for="stickerUploadInput">+ PNG دلخواه</label>
+            </h2>
+            <input class="sr-input" id="stickerUploadInput" type="file" accept="image/*" />
+            <p class="hint">هر المان کاملاً مستقل از عکس پس‌زمینه می‌چرخد، شناور می‌شود یا با جهش وارد کادر می‌شود.</p>
+            <div class="sticker-grid" id="stickerPalette"></div>
+          </div>
+
+          <div class="layers-list" id="layersList"></div>
+        </div>
+
+        <!-- TAB 3: AUDIO & TIMING -->
         <div class="tab-pane" id="tab-audio" role="tabpanel">
           <div class="section-box">
             <h2 class="section-title">
               <span>میکس صدای نریشن</span>
               <span class="pill pill-offline" id="audioBadge">بدون صدا</span>
             </h2>
-            <p class="hint">فایل صوتی <code>.wav</code>، <code>.mp3</code> یا <code>.m4a</code> را انتخاب کنید تا مدت واقعی با Web Audio محاسبه شود و داخل ویدیوی خروجی میکس گردد.</p>
+            <p class="hint">فایل <code>.wav</code>، <code>.mp3</code> یا <code>.m4a</code> را انتخاب کنید تا مدت واقعی با Web Audio خوانده شده و در خروجی میکس شود.</p>
             <div class="row-actions">
               <label class="btn btn-amber" for="audioInput">انتخاب فایل صوتی</label>
               <input class="sr-input" id="audioInput" type="file" accept=".wav,.mp3,.m4a,audio/*" />
               <button class="btn btn-danger btn-sm" id="clearAudioBtn" type="button" disabled>حذف صدا</button>
             </div>
-            <div class="audio-info" id="audioInfo">هنوز فایل صوتی انتخاب نشده است. زمان‌بندی اسلایدها از مقدار دستی هر اسلاید خوانده می‌شود.</div>
+            <div class="audio-info" id="audioInfo">هنوز فایل صوتی انتخاب نشده است.</div>
           </div>
 
           <div class="section-box">
             <h2 class="section-title">همگام‌سازی خودکار</h2>
             <div class="row-actions">
-              <button class="btn btn-turquoise btn-block" id="syncAudioSmartBtn" type="button">توزیع هوشمند بر اساس متن اسلایدها</button>
-              <button class="btn btn-block" id="syncAudioEvenBtn" type="button">تقسیم مساوی روی تمام اسلایدها</button>
+              <button class="btn btn-turquoise btn-block" id="syncAudioSmartBtn" type="button">توزیع هوشمند بر اساس متن</button>
+              <button class="btn btn-block" id="syncAudioEvenBtn" type="button">تقسیم مساوی روی اسلایدها</button>
             </div>
-            <p class="hint">کل زمان فعلی ریل: <strong id="totalDurationLabel">۱۵.۸ ثانیه</strong></p>
+            <p class="hint">کل زمان ریل: <strong id="totalDurationLabel">۱۵.۸ ثانیه</strong></p>
           </div>
         </div>
 
-        <!-- TAB 3: MOTION & STYLE -->
-        <div class="tab-pane" id="tab-style" role="tabpanel">
+        <!-- TAB 4: SCENE, AMBIENT, TRANSITIONS -->
+        <div class="tab-pane" id="tab-scene" role="tabpanel">
           <div class="section-box">
-            <h2 class="section-title">سبک حرکت تصویر</h2>
-            <div class="segmented" id="motionGroup">
-              <button class="seg-btn active" data-value="stop_motion" type="button">استاپ‌موشن ۱۲fps</button>
-              <button class="seg-btn" data-value="smooth" type="button">نرم سینمایی</button>
-            </div>
-            <p class="hint">در حالت استاپ‌موشن، کادرها با ریتم واقعی <strong>12fps</strong> (داخل خروجی 30fps)، لرزش دست‌ساز برش‌کاغذی و بافت کاغذ حرکت می‌کنند.</p>
+            <h2 class="section-title">ترنزیشن بین اسلایدها</h2>
+            <select class="select" id="transitionSelect">
+              <option value="wipe_gold">برش نورانی طلایی (Wipe Gold)</option>
+              <option value="slide_zoom">اسلاید زوم (Slide Zoom)</option>
+              <option value="iris_circle">دایره بازشونده (Iris Circle)</option>
+              <option value="crossfade">محوشونده نرم (Crossfade)</option>
+              <option value="flash_cut">فلش کات سریع (Flash Cut)</option>
+            </select>
           </div>
 
           <div class="section-box">
-            <h2 class="section-title">ترنزیشن بین اسلایدها</h2>
-            <div class="segmented cols-3" id="transitionGroup">
-              <button class="seg-btn active" data-value="wipe" type="button">برش‌کاغذی</button>
-              <button class="seg-btn" data-value="slide" type="button">اسلاید</button>
-              <button class="seg-btn" data-value="crossfade" type="button">محوشونده</button>
-            </div>
+            <h2 class="section-title">افکت‌های محیطی متحرک</h2>
+            <label class="toggle-row"><span>خطوط باد متحرک مورب</span><input type="checkbox" id="ambWindLines" checked /></label>
+            <label class="toggle-row"><span>ذرات نور و بوکه شناور</span><input type="checkbox" id="ambParticles" checked /></label>
+            <label class="toggle-row"><span>نور خورشید گرم متحرک (Light Leak)</span><input type="checkbox" id="ambLightLeak" checked /></label>
+            <label class="toggle-row"><span>موج گرافیکی نرم پایین کادر</span><input type="checkbox" id="ambWavesBottom" /></label>
+            <label class="toggle-row"><span>هندسه چرخان آرام گوشه</span><input type="checkbox" id="ambGeometric" checked /></label>
           </div>
 
           <div class="section-box">
@@ -106,32 +124,27 @@
           </div>
 
           <div class="section-box">
-            <h2 class="section-title">روکش‌های گرافیکی و برندینگ</h2>
+            <h2 class="section-title">روکش‌های گرافیکی و فوتر</h2>
             <div class="field">
               <label class="field-label" for="footerTagInput">آدرس فوتر (لاتین)</label>
               <input class="input" id="footerTagInput" type="text" dir="ltr" value="jonoobyar.ir" maxlength="40" />
             </div>
-            <label class="toggle-row">
-              <span>نوار پیشرفت بالایی</span>
-              <input type="checkbox" id="toggleProgress" checked />
-            </label>
-            <label class="toggle-row">
-              <span>بافت کاغذ و نویز ملایم (استاپ‌موشن)</span>
-              <input type="checkbox" id="toggleGrain" checked />
-            </label>
-            <label class="toggle-row">
-              <span>نمایش برچسب موضوعی بالا</span>
-              <input type="checkbox" id="toggleBadge" checked />
-            </label>
+            <label class="toggle-row"><span>نوار پیشرفت بالایی</span><input type="checkbox" id="toggleProgress" checked /></label>
+            <label class="toggle-row"><span>بافت کاغذ بسیار ملایم</span><input type="checkbox" id="toggleGrain" /></label>
+            <label class="toggle-row"><span>نمایش برچسب موضوعی بالا</span><input type="checkbox" id="toggleBadge" checked /></label>
+            <label class="toggle-row"><span>لرزش استاپ‌موشن روی عکس (اختیاری)</span><input type="checkbox" id="togglePhotoShake" /></label>
           </div>
         </div>
 
-        <!-- TAB 4: EXPORT -->
+        <!-- TAB 5: EXPORT -->
         <div class="tab-pane" id="tab-export" role="tabpanel">
           <div class="section-box">
-            <h2 class="section-title">خروجی ویدیوی ریل (۱۰۸۰×۱۹۲۰)</h2>
-            <p class="hint">ابتدا فرمت <code>MP4 (H.264/AAC)</code> امتحان می‌شود و در صورت عدم پشتیبانی دستگاه، به‌طور خودکار با کیفیت بالا به <code>WebM (VP9/Opus)</code> ذخیره می‌شود.</p>
-            <button class="btn btn-amber btn-block" id="exportVideoBtn" type="button">ساخت و دانلود ویدیوی ریل</button>
+            <h2 class="section-title">
+              <span>خروجی ویدیوی ریل (۱۰۸۰×۱۹۲۰)</span>
+              <span class="pill pill-offline" id="nativeBridgeBadge">بررسی...</span>
+            </h2>
+            <p class="hint">در اپلیکیشن اندروید، فایل به‌صورت تکه‌تکه و مستقیم داخل <strong>MediaStore گالری</strong> (پوشه <code>Movies/JonoobYar</code>) ذخیره می‌شود.</p>
+            <button class="btn btn-amber btn-block" id="exportVideoBtn" type="button">ساخت و ذخیره ویدیو در گالری</button>
             <div class="export-progress" id="exportProgressBox">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
                 <span id="exportStatusText">در حال آماده‌سازی...</span>
@@ -142,37 +155,38 @@
               </div>
               <button class="btn btn-danger btn-sm" id="cancelExportBtn" type="button">لغو ضبط</button>
             </div>
-            <div class="audio-info" id="exportResultNotice">وضعیت خروجی: آماده رندر با نرخ ۳۰ فریم بر ثانیه.</div>
+            <div class="audio-info" id="exportResultNotice">آماده رندر ۳۰ فریم بر ثانیه با کیفیت بالا.</div>
+            <button class="btn btn-turquoise btn-block" id="shareLastBtn" type="button" style="display:none;">اشتراک‌گذاری مستقیم در اینستاگرام / بله / کپ‌کات</button>
           </div>
 
           <div class="section-box">
             <h2 class="section-title">کاور و زیرنویس فوری</h2>
             <div class="row-2">
-              <button class="btn btn-turquoise" id="exportCoverBtn" type="button">دانلود کاور PNG</button>
-              <button class="btn btn-palm" id="exportSrtBtn" type="button">دانلود زیرنویس SRT</button>
+              <button class="btn btn-turquoise" id="exportCoverBtn" type="button">ذخیره کاور PNG</button>
+              <button class="btn btn-palm" id="exportSrtBtn" type="button">ذخیره زیرنویس SRT</button>
             </div>
-            <p class="hint">کاور دقیقاً از اسلاید فعلی با رزولوشن <strong>1080×1920</strong> ذخیره می‌شود و فایل <code>SRT</code> کاملاً با زمان‌بندی اسلایدها و نریشن هماهنگ است.</p>
+            <p class="hint">کاور در <code>Pictures/JonoobYar</code> و زیرنویس در <code>Download/JonoobYar</code> ذخیره می‌شوند.</p>
           </div>
         </div>
       </section>
 
-      <!-- Live 9:16 Preview Stage (Left side in RTL desktop) -->
+      <!-- Live 9:16 Preview Stage -->
       <section class="preview-panel" aria-label="پیش‌نمایش زنده ریل">
         <div class="stage-wrap">
           <canvas id="reelCanvas" width="1080" height="1920"></canvas>
-          <span class="stage-badge" id="stageInfoBadge">1080×1920 • 12fps</span>
+          <span class="stage-badge" id="stageInfoBadge">1080×1920 • 30fps</span>
         </div>
 
         <div class="transport">
           <div class="scrub-row">
             <span class="time-code" id="curTimeLabel">00:00</span>
-            <input class="scrubber" id="timelineScrubber" type="range" min="0" max="15.8" step="0.05" value="0" aria-label="خط زمان ریل" />
+            <input class="scrubber" id="timelineScrubber" type="range" min="0" max="15.8" step="0.03" value="0" aria-label="خط زمان ریل" />
             <span class="time-code" id="durTimeLabel">00:15</span>
           </div>
           <div class="transport-btns">
-            <button class="btn btn-sm" id="prevSlideBtn" type="button">اسلاید قبلی</button>
+            <button class="btn btn-sm" id="prevSlideBtn" type="button">قبلی</button>
             <button class="btn btn-amber" id="playPauseBtn" type="button">پخش پیش‌نمایش</button>
-            <button class="btn btn-sm" id="nextSlideBtn" type="button">اسلاید بعدی</button>
+            <button class="btn btn-sm" id="nextSlideBtn" type="button">بعدی</button>
           </div>
         </div>
 
@@ -184,7 +198,7 @@
     </main>
 
     <footer class="studio-footer">
-      ریل‌ساز جنوب‌یار • بسته مستقل اندروید <code>ir.jonoobyar.reelstudio</code> • کاملاً آفلاین
+      ریل‌ساز جنوب‌یار v2 • <code>ir.jonoobyar.reelstudio</code> • کاملاً آفلاین
     </footer>
   </div>
 

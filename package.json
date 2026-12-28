@@ -1,8 +1,8 @@
 {
   "name": "jonoobyar-reel-studio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "ریل‌ساز جنوب‌یار - استودیوی کاملاً آفلاین ساخت ریل ۹:۱۶ فارسی",
+  "description": "ریل‌ساز جنوب‌یار v2 - استودیوی کاملاً آفلاین موشن‌گرافیک و ریل ۹:۱۶ فارسی",
   "scripts": {
     "cap:sync": "npx cap sync android",
     "cap:add": "npx cap add android"
